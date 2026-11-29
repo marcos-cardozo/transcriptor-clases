@@ -9,7 +9,12 @@ rem set GROQ_API_KEY=tu_clave_aqui
 rem Si ya habia un transcriptor corriendo, lo apaga para arrancar siempre con el codigo actualizado
 powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } | Where-Object { $_.ProcessName -like 'python*' } | Stop-Process -Force"
 
-if exist ".venv\Scripts\python.exe" goto :deps
+rem Si el entorno existe pero ya no funciona (por ejemplo, se desinstalo Python), se rehace
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -c "pass" >nul 2>&1 && goto :deps
+    echo  El entorno del proyecto esta roto, se va a crear de nuevo...
+    rmdir /s /q ".venv"
+)
 
 echo.
 echo  Preparando el transcriptor por primera vez. Puede tardar unos minutos...
