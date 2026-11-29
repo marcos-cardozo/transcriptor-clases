@@ -8,20 +8,23 @@ Pega el link de un video de **Vimeo** (por ejemplo, las clases de un curso en Sk
 
 ---
 
-## 1. Instalar (una sola vez)
+## 1. Descargar
 
-1. **Instala Python** (3.12 o más nuevo) desde [python.org/downloads](https://www.python.org/downloads/).
-   En el instalador, **marca la casilla "Add python.exe to PATH"**.
-2. **Descarga este proyecto:** botón verde **Code → Download ZIP**, y descomprímelo donde quieras.
+Botón verde **Code → Download ZIP**, y descomprímelo donde quieras (clic derecho → *Extraer todo*).
 
 ## 2. Abrirlo
 
-**En Windows:** haz doble clic en **`Abrir Transcriptor.bat`**.
-La primera vez tarda un poco porque instala lo necesario. Después se abre solo el navegador en `http://localhost:5000`.
+**En Windows:** haz doble clic en **`Abrir Transcriptor.bat`**. Eso es todo.
+
+- La primera vez tarda unos minutos: si no tienes Python, **lo instala solo**, y después instala las librerías del proyecto.
+- Luego se abre el navegador en `http://localhost:5000`. Las siguientes veces arranca en segundos.
+- Si Windows muestra *"Windows protegió su PC"*, pulsa **Más información → Ejecutar de todas formas**.
 
 > Deja abierta la ventana negra mientras lo usas; al cerrarla, el transcriptor se apaga.
 
-**En Mac / Linux:** abre una terminal en la carpeta del proyecto y ejecuta:
+Si la instalación automática de Python fallara, instálalo a mano desde [python.org/downloads](https://www.python.org/downloads/) marcando **"Add python.exe to PATH"** y vuelve a abrir el `.bat`.
+
+**En Mac / Linux:** instala Python 3.10 o más nuevo, abre una terminal en la carpeta del proyecto y ejecuta:
 
 ```bash
 python3 -m venv .venv
