@@ -1,0 +1,56 @@
+// Pegar en la consola del navegador (F12 > Consola) estando en una clase o curso de Skool.
+// Lista las URLs de los videos de Vimeo de la página y las copia al portapapeles.
+(async () => {
+  const found = new Map(); // url -> título
+  const re = /vimeo\.com\/(?:video\/)?(\d{6,})(?:\/([0-9a-f]{6,})|[^"'\s<>]*?[?&]h=([0-9a-f]{6,}))?/gi;
+  const clean = s => s.replace(/\\\//g, "/").replace(/\\u0026/gi, "&").replace(/&amp;/g, "&");
+
+  const add = (text, title = "") => {
+    for (const m of clean(text).matchAll(re)) {
+      const base = `https://player.vimeo.com/video/${m[1]}`;
+      const hash = m[2] || m[3];
+      const url = hash ? `${base}?h=${hash}` : base;
+      if (!hash && [...found.keys()].some(k => k.startsWith(base + "?"))) continue;
+      if (hash && found.has(base)) { title = title || found.get(base); found.delete(base); }
+      if (!found.has(url) || (!found.get(url) && title)) found.set(url, title);
+    }
+  };
+
+  // Recorre los datos de la página buscando links de Vimeo junto al título de su lección
+  const walk = (node, title) => {
+    if (typeof node === "string") { if (/vimeo/i.test(node)) add(node, title); return; }
+    if (!node || typeof node !== "object") return;
+    const t = node.metadata?.title || node.title;
+    if (typeof t === "string") title = t;
+    for (const v of Object.values(node)) walk(v, title);
+  };
+  const walkNextData = doc => {
+    const el = doc.getElementById("__NEXT_DATA__");
+    if (el) try { walk(JSON.parse(el.textContent), ""); } catch {}
+  };
+
+  walkNextData(document);
+  try { // versión actualizada de la página (por si navegaste sin recargar)
+    const html = await (await fetch(location.href, { credentials: "include" })).text();
+    walkNextData(new DOMParser().parseFromString(html, "text/html"));
+  } catch {}
+  document.querySelectorAll("iframe[src*='vimeo']").forEach(f => add(f.src, document.title));
+  add(document.documentElement.innerHTML);
+
+  if (!found.size) return console.warn("No encontré videos de Vimeo en esta página.");
+
+  const rows = [...found].map(([url, title]) => ({ titulo: title || "(sin título)", url }));
+  const text = rows.map(r => `${r.titulo}\t${r.url}`).join("\n");
+  try { copy(text); } catch { try { await navigator.clipboard.writeText(text); } catch {} }
+
+  // Descarga un .txt con los links (uno por línea, con su título)
+  const name = (document.title || "skool").replace(/[\\/:*?"<>|]+/g, "").trim().slice(0, 80) || "skool";
+  const txt = rows.map(r => `${r.titulo}\r\n${r.url}`).join("\r\n\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + txt], { type: "text/plain;charset=utf-8" }));
+  a.download = `videos vimeo - ${name}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+
+  console.log(`✅ ${rows.length} video(s). Descargado "${a.download}".`);
+})();
